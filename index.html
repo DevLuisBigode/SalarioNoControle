@@ -9,7 +9,7 @@
   PARÂMETROS (editar antes de publicar):
   - CHECKOUT_URL: link de checkout da plataforma escolhida (Hotmart/Cakto/Zuptos)
   - PRECO / PRECO_PIX: preço principal (sugerido R$ 19,90)
-  - PIXEL: inserir o pixel da Meta somente após o banner de consentimento (LGPD)
+  - PIXEL: Meta 609859999717995, carregado somente após aceite no banner de consentimento (LGPD)
   - Rodapé: nome/razão social e contato do vendedor (obrigatório no e-commerce BR)
 -->
 <script>
@@ -70,6 +70,17 @@
   .sticky .p{font-weight:800;color:var(--navy);font-size:1.15rem;color:#15803d;font-weight:800}
   .sticky .cta{padding:12px 22px;font-size:.95rem}
   @media(max-width:560px){.sticky .p small{display:none}}
+  .cookie-banner{position:fixed;left:12px;right:12px;bottom:12px;z-index:999;max-width:640px;
+                 margin:0 auto;background:var(--navy-d);color:#DCE7F2;border:1px solid var(--navy);
+                 border-radius:14px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35);
+                 display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .cookie-banner p{flex:1 1 260px;margin:0;font-size:.88rem}
+  .cookie-banner .acoes{display:flex;gap:10px;margin-left:auto}
+  .cookie-banner button{font:inherit;font-weight:700;font-size:.9rem;padding:10px 20px;
+                        border-radius:10px;cursor:pointer}
+  .cookie-aceitar{background:var(--amber);color:var(--navy-d);border:2px solid var(--amber)}
+  .cookie-recusar{background:transparent;color:#DCE7F2;border:2px solid #5B7A9C}
+  .cookie-banner button:hover{filter:brightness(1.08)}
 </style>
 </head>
 <body>
@@ -260,11 +271,79 @@
   </div>
 </footer>
 
+<div class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Aviso de cookies" hidden>
+  <p>Usamos cookies de medição (Meta) para entender como você chegou até aqui e melhorar
+     nossos anúncios. Só ativamos com o seu aceite.</p>
+  <div class="acoes">
+    <button type="button" class="cookie-recusar" id="cookie-recusar">Recusar</button>
+    <button type="button" class="cookie-aceitar" id="cookie-aceitar">Aceitar</button>
+  </div>
+</div>
+
 <script>
   document.querySelectorAll('[data-checkout]').forEach(a => a.href = CONFIG.CHECKOUT_URL);
   document.querySelectorAll('[data-preco]').forEach(e => e.textContent = CONFIG.PRECO);
   document.querySelectorAll('[data-valor-itens]').forEach(e => e.textContent = CONFIG.VALOR_ITENS);
   document.getElementById('ano').textContent = new Date().getFullYear();
+</script>
+<script>
+  // Pixel da Meta atrás de consentimento (LGPD): nenhum script do Meta
+  // carrega antes do aceite no banner de cookies.
+  (function () {
+    var PIXEL_ID = '609859999717995';
+    var CHAVE = 'snc-consentimento-cookies';
+    var banner = document.getElementById('cookie-banner');
+    var pixelCarregado = false;
+
+    function lerEscolha() {
+      try { return localStorage.getItem(CHAVE); } catch (e) { return null; }
+    }
+    function salvarEscolha(valor) {
+      try { localStorage.setItem(CHAVE, valor); } catch (e) { /* sem persistência */ }
+    }
+
+    function carregarPixel() {
+      if (pixelCarregado) return;
+      pixelCarregado = true;
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+        (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', PIXEL_ID);
+      fbq('track', 'PageView');
+      fbq('track', 'ViewContent', {
+        content_name: 'Salário no Controle',
+        value: 19.90,
+        currency: 'BRL'
+      });
+    }
+
+    document.querySelectorAll('[data-checkout]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        if (pixelCarregado && window.fbq) {
+          fbq('track', 'InitiateCheckout', { value: 19.90, currency: 'BRL' });
+        }
+        // sem preventDefault: a navegação para o checkout segue normalmente
+      });
+    });
+
+    var escolha = lerEscolha();
+    if (escolha === 'aceito') {
+      carregarPixel();
+    } else if (escolha !== 'recusado') {
+      banner.hidden = false;
+      document.getElementById('cookie-aceitar').addEventListener('click', function () {
+        salvarEscolha('aceito');
+        banner.hidden = true;
+        carregarPixel();
+      });
+      document.getElementById('cookie-recusar').addEventListener('click', function () {
+        salvarEscolha('recusado');
+        banner.hidden = true;
+      });
+    }
+  })();
 </script>
 </body>
 </html>
