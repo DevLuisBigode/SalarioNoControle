@@ -82,6 +82,33 @@
   .cookie-recusar{background:transparent;color:#DCE7F2;border:2px solid #5B7A9C}
   .cookie-banner button:hover{filter:brightness(1.08)}
   .cookie-banner[hidden]{display:none}
+  .demo{background:#fff;border:2px solid var(--navy);border-radius:16px;padding:24px;
+        box-shadow:0 8px 24px rgba(18,53,91,.12)}
+  .demo .campo{margin-bottom:16px}
+  .demo label{display:flex;justify-content:space-between;align-items:center;gap:10px;
+              font-weight:700;color:var(--navy);margin-bottom:6px}
+  .demo .valor{display:flex;align-items:center;gap:4px;background:var(--sky);
+               border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:800}
+  .demo input[type=number]{width:82px;border:0;background:transparent;font:inherit;
+               font-weight:800;color:var(--navy);text-align:right;outline:none}
+  .demo input[type=range]{width:100%;accent-color:var(--green);height:28px}
+  .demo-result{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+  .demo-result .box{background:var(--cream);border-radius:12px;padding:14px;text-align:center}
+  .demo-result .rotulo{font-size:.82rem;color:var(--muted);font-weight:700}
+  .demo-result .numero{font-size:1.5rem;font-weight:800;color:var(--green)}
+  .demo-result .numero.neg{color:#dc2626}
+  .barra{margin-bottom:12px}
+  .barra .topo{display:flex;justify-content:space-between;font-size:.88rem;font-weight:700;color:var(--navy)}
+  .barra .topo span:last-child{color:var(--muted);font-weight:600}
+  .trilho{position:relative;height:14px;background:var(--sky);border-radius:999px;margin-top:4px}
+  .preench{height:100%;border-radius:999px;background:var(--green);transition:width .25s}
+  .preench.alerta{background:#dc2626}
+  .preench.vida{background:var(--amber)}
+  .preench.div{background:#7c3aed}
+  .meta{position:absolute;top:-3px;width:3px;height:20px;background:var(--navy);border-radius:2px}
+  .demo .nota{font-size:.85rem;color:var(--muted);margin:14px 0 18px}
+  .demo .cta{display:block;text-align:center}
+  @media(max-width:560px){.demo{padding:18px}.demo-result .numero{font-size:1.25rem}}
 </style>
 </head>
 <body>
@@ -107,6 +134,43 @@
     <p>O <strong>Salário no Controle</strong> resolve isso do jeito mais direto: você lança o que entra
        e o que sai, e a planilha mostra — automaticamente — quanto sobrou, qual categoria está pesando
        e quanto do seu mês está comprometido com parcelas.</p>
+  </div>
+</section>
+
+<section class="sky" aria-labelledby="demo-titulo">
+  <div class="wrap">
+    <h2 id="demo-titulo">Teste agora: para onde vai seu salário?</h2>
+    <p>Arraste ou digite valores parecidos com os seus e veja, na hora, quanto sobra
+       e como o seu mês se compara ao método das 4 partes.</p>
+    <div class="demo">
+      <div class="campo">
+        <label for="demo-salario">Salário mensal
+          <span class="valor">R$ <input type="number" id="demo-salario" value="3000" min="0" max="30000" step="50" inputmode="numeric"></span></label>
+        <input type="range" id="demo-salario-r" value="3000" min="500" max="15000" step="50" aria-label="Salário mensal (controle deslizante)">
+      </div>
+      <div class="campo">
+        <label for="demo-fixos">Gastos fixos (moradia, mercado, contas…)
+          <span class="valor">R$ <input type="number" id="demo-fixos" value="1800" min="0" max="30000" step="50" inputmode="numeric"></span></label>
+        <input type="range" id="demo-fixos-r" value="1800" min="0" max="12000" step="50" aria-label="Gastos fixos (controle deslizante)">
+      </div>
+      <div class="campo">
+        <label for="demo-parcelas">Parcelas e fatura do cartão
+          <span class="valor">R$ <input type="number" id="demo-parcelas" value="600" min="0" max="30000" step="50" inputmode="numeric"></span></label>
+        <input type="range" id="demo-parcelas-r" value="600" min="0" max="8000" step="50" aria-label="Parcelas e fatura (controle deslizante)">
+      </div>
+      <div class="demo-result" aria-live="polite">
+        <div class="box"><div class="rotulo">Sobra no mês</div>
+          <div class="numero" id="demo-sobra">R$ 600</div></div>
+        <div class="box"><div class="rotulo">Salário comprometido</div>
+          <div class="numero" id="demo-comp">80%</div></div>
+      </div>
+      <div id="demo-barras"></div>
+      <p class="nota">A barrinha escura marca a meta de cada parte. Isto é uma prévia
+         simplificada, com valores de exemplo — a planilha completa faz o controle
+         mês a mês, com categorias, dívidas e metas. Sem promessa de enriquecimento:
+         é organização.</p>
+      <a class="cta" data-checkout href="https://pay.cakto.com.br/3atzkrt_1467466">Quero a planilha completa por R$ 19,90</a>
+    </div>
   </div>
 </section>
 
@@ -343,6 +407,72 @@
         banner.hidden = true;
       });
     }
+  })();
+
+  // Demo interativa: mini-simulador do método das 4 partes (valores de exemplo).
+  (function () {
+    var fmt = function (v) {
+      return 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+    };
+    var campos = ['salario', 'fixos', 'parcelas'].map(function (nome) {
+      return {
+        num: document.getElementById('demo-' + nome),
+        range: document.getElementById('demo-' + nome + '-r')
+      };
+    });
+    var sobraEl = document.getElementById('demo-sobra');
+    var compEl = document.getElementById('demo-comp');
+    var barrasEl = document.getElementById('demo-barras');
+
+    function valor(campo) {
+      var v = parseFloat(campo.num.value);
+      return isFinite(v) && v > 0 ? v : 0;
+    }
+
+    function atualizar() {
+      var salario = valor(campos[0]);
+      var fixos = valor(campos[1]);
+      var parcelas = valor(campos[2]);
+      var sobra = salario - fixos - parcelas;
+      var comp = salario > 0 ? (fixos + parcelas) / salario * 100 : 0;
+
+      sobraEl.textContent = (sobra < 0 ? '- ' : '') + fmt(Math.abs(sobra));
+      sobraEl.className = 'numero' + (sobra < 0 ? ' neg' : '');
+      compEl.textContent = Math.round(comp) + '%';
+      compEl.className = 'numero' + (comp > 100 ? ' neg' : '');
+
+      var futuro = sobra > 0 ? Math.min(sobra, salario * 0.10) : 0;
+      var vida = sobra > 0 ? sobra - futuro : 0;
+      var partes = [
+        { nome: 'Essencial', valor: fixos, meta: 60, classe: '' },
+        { nome: 'Vida', valor: vida, meta: 15, classe: 'vida' },
+        { nome: 'Dívidas', valor: parcelas, meta: 15, classe: 'div' },
+        { nome: 'Futuro', valor: futuro, meta: 10, classe: '' }
+      ];
+      barrasEl.innerHTML = partes.map(function (p) {
+        var pct = salario > 0 ? p.valor / salario * 100 : 0;
+        var largura = Math.min(pct, 100);
+        var alerta = (p.nome === 'Essencial' || p.nome === 'Dívidas') && pct > p.meta;
+        return '<div class="barra"><div class="topo"><span>' + p.nome + ' · ' +
+          Math.round(pct) + '% (' + fmt(p.valor) + ')</span><span>meta ' +
+          (p.nome === 'Futuro' ? 'pelo menos ' : 'até ') + p.meta + '%</span></div>' +
+          '<div class="trilho"><div class="preench ' + p.classe +
+          (alerta ? ' alerta' : '') + '" style="width:' + largura + '%"></div>' +
+          '<div class="meta" style="left:' + p.meta + '%"></div></div></div>';
+      }).join('');
+    }
+
+    campos.forEach(function (campo) {
+      campo.num.addEventListener('input', function () {
+        campo.range.value = campo.num.value;
+        atualizar();
+      });
+      campo.range.addEventListener('input', function () {
+        campo.num.value = campo.range.value;
+        atualizar();
+      });
+    });
+    atualizar();
   })();
 </script>
 </body>
