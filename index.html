@@ -345,7 +345,29 @@
 </div>
 
 <script>
-  document.querySelectorAll('[data-checkout]').forEach(a => a.href = CONFIG.CHECKOUT_URL);
+  // Repasse de UTMs: captura utm_* (e coupon) da URL da página e anexa
+  // a todos os links de checkout, para a Cakto atribuir a venda à campanha.
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var repassar = [];
+    params.forEach(function (valor, chave) {
+      if (chave.indexOf('utm_') === 0 || chave === 'coupon') repassar.push([chave, valor]);
+    });
+    function montarCheckout(base) {
+      try {
+        var url = new URL(base);
+        repassar.forEach(function (par) {
+          if (!url.searchParams.has(par[0])) url.searchParams.set(par[0], par[1]);
+        });
+        return url.toString();
+      } catch (e) { return base; }
+    }
+    var checkoutFinal = montarCheckout(CONFIG.CHECKOUT_URL);
+    document.querySelectorAll('[data-checkout]').forEach(function (a) { a.href = checkoutFinal; });
+    document.querySelectorAll('a[href*="pay.cakto.com.br/3atzkrt_1467466"]').forEach(function (a) {
+      a.href = montarCheckout(a.href);
+    });
+  })();
   document.querySelectorAll('[data-preco]').forEach(e => e.textContent = CONFIG.PRECO);
   document.querySelectorAll('[data-valor-itens]').forEach(e => e.textContent = CONFIG.VALOR_ITENS);
   document.getElementById('ano').textContent = new Date().getFullYear();
