@@ -26,6 +26,10 @@
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
        background:#fff;line-height:1.55}
   .wrap{max-width:880px;margin:0 auto;padding:0 20px}
+  .topbar{background:#B91C1C;color:#fff;text-align:center;font-weight:700;
+          font-size:.95rem;line-height:1.4;padding:10px 16px}
+  .topbar span{font-weight:400;font-size:.82rem;opacity:.9}
+  @media(max-width:560px){.topbar{font-size:.88rem;padding:9px 12px}.topbar span{display:block;font-size:.78rem}}
   header{background:linear-gradient(160deg,var(--navy),var(--navy-d));color:#fff;
          padding:56px 0 44px;text-align:center}
   .badge{display:inline-block;background:var(--amber);color:var(--navy-d);font-weight:700;
@@ -113,6 +117,8 @@
 </head>
 <body>
 
+<div class="topbar">🔥 <strong>36 pessoas</strong> já abriram o checkout desde o lançamento <span>(dado real da Cakto, atualizado em 17/12/2026)</span></div>
+
 <header>
   <div class="wrap">
     <span class="badge">Planilha + guia rápido</span>
@@ -122,7 +128,6 @@
       acompanha tudo em uma tela só.</p>
     <a class="cta" data-checkout href="https://pay.cakto.com.br/3atzkrt_1467466">Quero organizar meu salário</a>
     <p class="cta-note">Acesso imediato após a confirmação do pagamento · Pix ou cartão · Garantia de 7 dias</p>
-    <p class="cta-note"><strong>36 pessoas</strong> já abriram o checkout desde o lançamento <span>(dado real da Cakto, atualizado em 17/12/2026)</span></p>
   </div>
 </header>
 
