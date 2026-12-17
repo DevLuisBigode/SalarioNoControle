@@ -126,8 +126,8 @@
     <p class="sub">A planilha financeira feita para a realidade brasileira: aluguel, mercado,
       parcela do veículo, fralda, fatura do cartão. Você organiza o mês em 15 minutos e
       acompanha tudo em uma tela só.</p>
-    <a class="cta" data-checkout href="https://pay.cakto.com.br/3atzkrt_1467466">Quero organizar meu salário</a>
-    <p class="cta-note">Acesso imediato após a confirmação do pagamento · Pix ou cartão · Garantia de 7 dias</p>
+    <a class="cta" href="#kits">Quero organizar meu salário</a>
+    <p class="cta-note">Kits a partir de R$ 9,90 · Acesso imediato após a confirmação do pagamento · Pix ou cartão · Garantia de 7 dias</p>
   </div>
 </header>
 
@@ -175,7 +175,7 @@
          simplificada, com valores de exemplo — a planilha completa faz o controle
          mês a mês, com categorias, dívidas e metas. Sem promessa de enriquecimento:
          é organização.</p>
-      <a class="cta" data-checkout href="https://pay.cakto.com.br/3atzkrt_1467466">Quero a planilha completa por R$ 19,90</a>
+      <a class="cta" href="#kits">Ver os kits a partir de R$ 9,90</a>
     </div>
   </div>
 </section>
@@ -271,22 +271,37 @@
   </div>
 </section>
 
-<section class="alt">
+<section class="alt" id="kits">
   <div class="wrap">
-    <h2>Investimento</h2>
-    <div class="price-box">
-      <p class="valor-itens">Somando os itens separados (planilha + guia): R$ <span data-valor-itens>44,80</span></p>
-      <p class="preco"><small>R$</small> <span data-preco>19,90</span></p>
-      <p>pagamento único · Pix ou cartão<br><small>(o checkout soma R$ 0,99 de taxa de serviço da plataforma)</small></p>
-      <ul class="inclui">
-        <li>✓ Planilha financeira completa (.xlsx)</li>
-        <li>✓ Guia rápido em PDF (11 páginas)</li>
-        <li>✓ Acesso imediato após o pagamento</li>
-        <li>✓ Garantia incondicional de 7 dias</li>
-      </ul>
-      <a class="cta" data-checkout href="https://pay.cakto.com.br/3atzkrt_1467466">Quero o Salário no Controle</a>
-      <p class="cta-note" style="color:var(--muted)">Compra processada pela plataforma de pagamento, com Pix e cartão.</p>
+    <h2>Escolha seu kit</h2>
+    <div class="grid">
+      <div class="price-box">
+        <h3>Kit Simples</h3>
+        <p class="preco"><small>R$</small> 9,90</p>
+        <p>pagamento único · Pix ou cartão</p>
+        <ul class="inclui">
+          <li>✓ Planilha financeira completa (.xlsx)</li>
+          <li>✓ Acesso imediato após o pagamento</li>
+          <li>✓ Garantia incondicional de 7 dias</li>
+        </ul>
+        <a class="cta" data-checkout data-value="9.90" href="https://pay.cakto.com.br/nj2cjpz_1467466">Quero o Kit Simples</a>
+      </div>
+      <div class="price-box" style="border:3px solid var(--amber)">
+        <p class="valor-itens">⭐ Mais escolhido · planilha + guia: R$ 44,80 separados</p>
+        <h3>Kit Completo</h3>
+        <p class="preco"><small>R$</small> 19,90</p>
+        <p>pagamento único · Pix ou cartão</p>
+        <ul class="inclui">
+          <li>✓ Planilha financeira completa (.xlsx)</li>
+          <li>✓ Guia rápido em PDF (11 páginas)</li>
+          <li>✓ Método das 4 partes do salário</li>
+          <li>✓ Acesso imediato após o pagamento</li>
+          <li>✓ Garantia incondicional de 7 dias</li>
+        </ul>
+        <a class="cta" data-checkout data-value="19.90" href="https://pay.cakto.com.br/3atzkrt_1467466">Quero o Kit Completo</a>
+      </div>
     </div>
+    <p class="cta-note" style="color:var(--muted);text-align:center">O checkout soma R$ 0,99 de taxa de serviço da plataforma. Compra processada pela Cakto, com Pix e cartão.</p>
   </div>
 </section>
 
@@ -329,8 +344,8 @@
 </section>
 
 <div class="sticky">
-  <span class="p">R$ <span data-preco>19,90</span> <small>· pagamento único · garantia de 7 dias</small></span>
-  <a class="cta" data-checkout href="https://pay.cakto.com.br/3atzkrt_1467466">Quero organizar meu salário</a>
+  <span class="p">A partir de R$ 9,90 <small>· pagamento único · garantia de 7 dias</small></span>
+  <a class="cta" href="#kits">Ver os kits</a>
 </div>
 
 <footer>
@@ -368,9 +383,7 @@
         return url.toString();
       } catch (e) { return base; }
     }
-    var checkoutFinal = montarCheckout(CONFIG.CHECKOUT_URL);
-    document.querySelectorAll('[data-checkout]').forEach(function (a) { a.href = checkoutFinal; });
-    document.querySelectorAll('a[href*="pay.cakto.com.br/3atzkrt_1467466"]').forEach(function (a) {
+    document.querySelectorAll('a[href*="pay.cakto.com.br/"]').forEach(function (a) {
       a.href = montarCheckout(a.href);
     });
   })();
@@ -414,7 +427,7 @@
     document.querySelectorAll('[data-checkout]').forEach(function (a) {
       a.addEventListener('click', function () {
         if (pixelCarregado && window.fbq) {
-          fbq('track', 'InitiateCheckout', { value: 19.90, currency: 'BRL' });
+          fbq('track', 'InitiateCheckout', { value: parseFloat(a.dataset.value || '19.90'), currency: 'BRL' });
         }
         // sem preventDefault: a navegação para o checkout segue normalmente
       });
